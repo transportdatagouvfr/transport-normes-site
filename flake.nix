@@ -13,6 +13,7 @@
       packages = with pkgs.beam29Packages; [
         erlang
         elixir_1_20
+        pkgs.python3
       ];
     };
   };
