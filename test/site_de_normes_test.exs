@@ -66,9 +66,7 @@ defmodule SiteDeNormesTest do
        ctx do
     home = read!(ctx.output_dir, "index.html")
 
-    assert home |> query("h2") |> text() == "NeTEx FR"
-    assert home |> query("main li a") |> attribute("href") == ["profils/netex-fr/v1.0/"]
-    assert home |> query("main li a") |> text() == "v1.0"
+    assert home |> query("h2") |> text() == "Les Normes Européennes"
 
     page = read!(ctx.output_dir, "profils/netex-fr/index.html")
 
@@ -250,21 +248,6 @@ defmodule SiteDeNormesTest do
 
     refute File.exists?(Path.join(ctx.output_dir, "a-placer/gouvernance"))
     refute File.exists?(Path.join(ctx.output_dir, "a-placer/README"))
-
-    home = read!(ctx.output_dir, "index.html")
-    section = query(home, "main section.extras")
-    assert section |> query("h2") |> text() =~ ~r/^\s*Contenu additionnel\s/
-    assert section |> query("h2 .fr-badge") |> text() =~ "Bêta"
-
-    assert section |> query("p") |> Enum.map(&String.trim(text(&1))) == [
-             "Emplacement défini",
-             "Emplacement provisoire"
-           ]
-
-    [placed, unplaced] = Enum.to_list(query(section, "ul"))
-    assert placed |> query("a") |> attribute("href") == ["gouvernance/"]
-    assert unplaced |> query("a") |> Enum.map(&text/1) == ["NeTEx"]
-    assert unplaced |> query("a") |> attribute("href") == ["a-placer/netex/"]
   end
 
   test "build/4 raises if an extra page has the URL of another page", ctx do

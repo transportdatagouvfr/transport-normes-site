@@ -24,6 +24,12 @@ defmodule SiteDeNormes do
 
     write_home!(output_dir, sources, extras)
     write!(output_dir, "robots.txt", robots_txt())
+
+    copy_assets!(output_dir, "https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.15.3", [
+      "dist/artwork/pictograms/document/document.svg",
+      "dist/artwork/pictograms/digital/in-progress.svg",
+      "dist/artwork/pictograms/digital/data-visualization.svg"
+    ])
   end
 
   @doc ~s(Directory of `ref` of `source`, relative to the sources directory, e.g. "netex-fr/tags/v2.4.0".)
@@ -280,14 +286,15 @@ defmodule SiteDeNormes do
   end
 
   defp write_home!(output_dir, sources, extras) do
-    content = Layouts.render_index(%{sources: sources, extras: extras})
+    content = Layouts.render_home(%{sources: sources, extras: extras})
 
     page =
       Layouts.render_page(%{
         title: "Accueil",
         breadcrumb: [{"Accueil", nil}],
         root: "./",
-        content: content
+        content: content,
+        skip_main_wrapper: true
       })
 
     write!(output_dir, "index.html", page)
@@ -329,5 +336,31 @@ defmodule SiteDeNormes do
     User-agent: *
     Disallow: /
     """
+  end
+
+  defp copy_assets!(output_dir, remote, assets) do
+    for asset <- assets, do: copy_asset!(output_dir, remote, asset)
+  end
+
+  defp copy_asset!(output_dir, remote, asset) do
+    full_path = Path.join(output_dir, asset)
+    download_asset!("#{remote}/#{asset}", full_path)
+  end
+
+  @doc "Downloads the file at `url` and writes it to `target_file`."
+  def download_asset!(url, target_file) do
+    full_path = Path.dirname(target_file)
+    File.mkdir_p!(full_path)
+
+    case :httpc.request(:get, {url, []}, [], body_format: :binary) do
+      {:ok, {{_, 200, _}, _headers, body}} ->
+        File.write!(target_file, body)
+
+      {:ok, {{_, status, _}, _headers, _body}} ->
+        raise "failed to download \"#{url}\": HTTP #{status}"
+
+      {:error, reason} ->
+        raise "failed to download \"#{url}\": #{inspect(reason)}"
+    end
   end
 end

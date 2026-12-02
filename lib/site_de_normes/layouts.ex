@@ -7,7 +7,7 @@ defmodule SiteDeNormes.Layouts do
   embed_templates "layouts/*"
 
   def render_page(assigns), do: assigns |> page() |> to_html()
-  def render_index(assigns), do: assigns |> index() |> to_html()
+  def render_home(assigns), do: assigns |> home() |> to_html()
   def render_profile(assigns), do: assigns |> profile() |> to_html()
   def render_unplaced(assigns), do: assigns |> unplaced() |> to_html()
 
