@@ -12,9 +12,22 @@ light/dark mode, like the DSFR "system" scheme --%>
     module, so run after the first paint) sets from data-fr-scheme="system": set it before,
     to avoid showing the light theme first --%>
     <script>
-      if (matchMedia("(prefers-color-scheme: dark)").matches) {
-        document.documentElement.setAttribute("data-fr-theme", "dark")
+      // Ctrl+J toggle for dev testing, persisted in localStorage
+      const STORAGE_KEY = "transport-normes-theme"
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        document.documentElement.setAttribute("data-fr-scheme", saved)
       }
+      document.addEventListener("keydown", e => {
+        if (e.ctrlKey && e.key === "j") {
+          e.preventDefault()
+          const html = document.documentElement
+          const isDark = html.getAttribute("data-fr-scheme") === "dark"
+          const next = isDark ? "light" : "dark"
+          html.setAttribute("data-fr-scheme", next)
+          localStorage.setItem(STORAGE_KEY, next)
+        }
+      }, { capture: true })
     </script>
     <link
       rel="stylesheet"
@@ -314,7 +327,7 @@ light/dark mode, like the DSFR "system" scheme --%>
         "autonumbering"
       end %>
 
-    <main id="main" class={"fr-container fr-my-6w #{assigns[:profile_type]} #{extra_class}"}>
+    <main id="main" class={"fr-container fr-my-6w #{assigns[:profile_id]} #{extra_class}"}>
       <.beta_alert :if={assigns[:beta]} />
       {Phoenix.HTML.raw(@content)}
     </main>
