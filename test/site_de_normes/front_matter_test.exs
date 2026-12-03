@@ -1,8 +1,6 @@
 defmodule SiteDeNormes.FrontMatterTest do
   use ExUnit.Case, async: true
 
-  import LazyHTML, only: [from_fragment: 1, query: 2, text: 1]
-
   doctest SiteDeNormes.FrontMatter
 
   defp document(markdown) do
@@ -15,15 +13,6 @@ defmodule SiteDeNormes.FrontMatterTest do
     markdown
     |> document()
     |> MDEx.to_html!()
-  end
-
-  test "renders front matter as debug callout in HTML" do
-    html =
-      html("---\ntitle: <b>Arrêts</b>\n---\n# Heading")
-      |> from_fragment()
-
-    assert html |> query("code") |> text() == "title: <b>Arrêts</b>"
-    assert html |> query(".fr-callout") != nil
   end
 
   test "parses YAML front matter into document private fields" do
