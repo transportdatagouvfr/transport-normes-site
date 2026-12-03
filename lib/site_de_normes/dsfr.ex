@@ -31,6 +31,53 @@ defmodule SiteDeNormes.DSFR do
     """
   end
 
+  # ── Navigation Tile ────────────────────────────────────────────────────
+
+  attr :title, :string, required: true
+  attr :url, :string, required: true
+  attr :description, :string, default: nil
+  attr :detail, :string, default: nil
+  attr :label, :string, default: nil
+  attr :pictogram_src, :string, required: true
+
+  def tile(assigns) do
+    ~H"""
+    <div class="fr-tile fr-enlarge-link">
+      <div class="fr-tile__body">
+        <div class="fr-tile__content">
+          <h3 class="fr-tile__title">
+            <a href={@url}>{@title}</a>
+          </h3>
+          <p :if={@description} class="fr-tile__desc">{@description}</p>
+          <p :if={@detail} class="fr-tile__detail">{@detail}</p>
+          <div :if={@label} class="fr-tile__start">
+            <p class="fr-badge fr-badge--purple-glycine">{@label}</p>
+          </div>
+        </div>
+      </div>
+      <div class="fr-tile__header">
+        <div class="fr-tile__pictogram">
+          <.pictogram src={@pictogram_src} />
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # ── Pictogram ──────────────────────────────────────────────────────────
+
+  attr :src, :string, required: true
+
+  def pictogram(assigns) do
+    ~H"""
+    <svg aria-hidden="true" class="fr-artwork" viewBox="0 0 80 80" width="80px" height="80px">
+      <use class="fr-artwork-decorative" href={"#{@src}#artwork-decorative"}></use>
+      <use class="fr-artwork-minor" href={"#{@src}#artwork-minor"}></use>
+      <use class="fr-artwork-major" href={"#{@src}#artwork-major"}></use>
+    </svg>
+    """
+  end
+
   # ── Table of Contents ──────────────────────────────────────────────────
 
   @doc "Renders the DSFR summary navigation for a page's table of contents."
