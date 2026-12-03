@@ -59,11 +59,7 @@ defmodule SiteDeNormes.FrontMatter do
         document
       end
 
-    # Render debug callout (only when front matter exists)
-    case literal do
-      nil -> document
-      yaml_string -> render_debug_callout(document, yaml_string)
-    end
+    document
   end
 
   defp parse_yaml(literal) do
@@ -73,34 +69,5 @@ defmodule SiteDeNormes.FrontMatter do
       {:ok, %{} = map} -> map
       _ -> %{}
     end
-  end
-
-  defp render_debug_callout(document, literal) do
-    yaml = String.trim(literal) |> String.trim("---") |> String.trim()
-
-    code =
-      Lumis.highlight!(yaml,
-        formatter:
-          {:html_multi_themes,
-           language: "yaml",
-           structure: :inline,
-           themes: [light: "github_light", dark: "github_dark"],
-           default_theme: "light-dark()"}
-      )
-
-    MDEx.traverse_and_update(document, fn
-      %MDEx.FrontMatter{} ->
-        %MDEx.Raw{
-          literal: """
-          <div class="fr-callout">
-            <p class="fr-text--xs fr-mb-1w">debugging : front matter de la page</p>
-            <pre><code class="language-yaml">#{code}</code></pre>
-          </div>
-          """
-        }
-
-      node ->
-        node
-    end)
   end
 end
