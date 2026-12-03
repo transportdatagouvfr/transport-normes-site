@@ -291,7 +291,6 @@ defmodule SiteDeNormes do
     page =
       Layouts.render_page(%{
         title: "Accueil",
-        breadcrumb: [{"Accueil", nil}],
         root: "./",
         content: content,
         skip_main_wrapper: true

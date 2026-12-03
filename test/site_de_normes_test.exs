@@ -145,7 +145,7 @@ defmodule SiteDeNormesTest do
 
     # Also on the home page and the page of the profile, which have no source file
     for {path, labels} <- [
-          {"index.html", ["Accueil"]},
+          {"index.html", []},
           {"profils/netex-fr/index.html", ["Accueil", "NeTEx FR"]}
         ] do
       page = read!(ctx.output_dir, path)
