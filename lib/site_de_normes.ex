@@ -4,7 +4,7 @@ defmodule SiteDeNormes do
   """
 
   alias SiteDeNormes.{FrontMatter, Layouts, PostProcessing.ToC, SnippetsLanguageInference}
-  alias SiteDeNormes.Transforms.{Dsfr, Navigation, DropEmbeddedStylesheets}
+  alias SiteDeNormes.Transforms.{BlockquoteToHighlight, Dsfr, Navigation, DropEmbeddedStylesheets}
 
   @doc """
   Renders each Markdown file of each version of `sources` (fetched in `sources_dir`
@@ -213,6 +213,7 @@ defmodule SiteDeNormes do
       |> FrontMatter.attach()
       |> SnippetsLanguageInference.attach()
       |> MDEx.Document.run()
+      |> BlockquoteToHighlight.attach()
       |> DropEmbeddedStylesheets.attach()
 
     front_matter = MDEx.Document.get_private(doc, :front_matter, %{})
