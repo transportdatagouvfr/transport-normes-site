@@ -172,4 +172,45 @@ defmodule SiteDeNormes.DSFR do
 
   defp put_if(attrs, true, key, value), do: Keyword.put(attrs, key, value)
   defp put_if(attrs, false, _key, _value), do: attrs
+
+  # ── Main navigation ────────────────────────────────────────────────────
+
+  def main_navigation(assigns) do
+    ~H"""
+    <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+      <ul class="fr-nav__list">
+        <li class="fr-nav__item">
+          <a class="fr-nav__link" href="/" target="_self">Accueil</a>
+        </li>
+        <li class="fr-nav__item">
+          <a class="fr-nav__link" href="/cadre-reglementaire" target="_self">Cadre réglementaire</a>
+        </li>
+        <li class="fr-nav__item">
+          <button
+            aria-expanded="false"
+            aria-controls="collapse-menu-01"
+            type="menu"
+            class="fr-nav__btn"
+          >Normes et profils</button>
+          <div class="fr-collapse fr-menu" id="collapse-menu-01">
+            <ul class="fr-menu__list">
+              <li>
+                <a href="/a-placer/netex/" class="fr-nav__link">NeTEx</a>
+              </li>
+              <li>
+                <a href="/a-placer/siri/" class="fr-nav__link">SIRI</a>
+              </li>
+              <li>
+                <a href="/a-placer/opra/" class="fr-nav__link">OPRA</a>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <li class="fr-nav__item">
+          <a class="fr-nav__link" href="/gouvernance/" target="_self">Communauté et gouvernance</a>
+        </li>
+      </ul>
+    </nav>
+    """
+  end
 end
