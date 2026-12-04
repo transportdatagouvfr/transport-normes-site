@@ -32,11 +32,25 @@ config :site_de_normes,
     id: "extras",
     name: "Extras",
     url: "https://github.com/etalab/transport-normes-site-extras",
-    ref: "refs/heads/v1.0-wip",
+    ref: "refs/heads/stable-urls",
     # Pages placed in the site: file in the repository => path in the site
     pages: %{
       "content/gouvernance.md" => "gouvernance",
-      "content/cadre_reglementaire.md" => "cadre-reglementaire"
+      "content/cadre_reglementaire.md" => "cadre-reglementaire",
+      # NeTEx
+      "content/profils/netex-fr/index.md" => "profils/netex-fr",
+      "content/profils/netex-fr/v2.3.md" => "profils/netex-fr/v2.3",
+      "content/profils/netex-fr/v2.4.0.md" => "profils/netex-fr/v2.4.0",
+      "content/profils/netex-fr/v2.5-wip.md" => "profils/netex-fr/v2.5-wip",
+      # SIRI
+      "content/profils/siri-fr/index.md" => "profils/siri-fr",
+      "content/profils/siri-fr/v1.7.md" => "profils/siri-fr/v1.7",
+      "content/profils/siri-fr/v1.8.md" => "profils/siri-fr/v1.8",
+      "content/profils/siri-fr/v2.0-wip.md" => "profils/siri-fr/v2.0-wip",
+      # OpRa
+      "content/profils/opra-fr/index.md" => "profils/opra-fr",
+      # Transmodel
+      "content/transmodel.md" => "transmodel"
     },
     # The other Markdown files of this directory are published under `a-placer/`, listed
     # together like the pages of a version of a profile, until placed

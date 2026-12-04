@@ -175,15 +175,22 @@ defmodule SiteDeNormes.DSFR do
 
   # ── Main navigation ────────────────────────────────────────────────────
 
+  attr :current, :list, default: nil
+
   def main_navigation(assigns) do
     ~H"""
     <nav class="fr-nav" role="navigation" aria-label="Menu principal">
       <ul class="fr-nav__list">
         <li class="fr-nav__item">
-          <a class="fr-nav__link" href="/" target="_self">Accueil</a>
+          <a class="fr-nav__link" href="/" target="_self" {current_page(@current, [:home])}>Accueil</a>
         </li>
         <li class="fr-nav__item">
-          <a class="fr-nav__link" href="/cadre-reglementaire" target="_self">Cadre réglementaire</a>
+          <a
+            class="fr-nav__link"
+            href="/cadre-reglementaire"
+            target="_self"
+            {current_page(@current, ["cadre-reglementaire"])}
+          >Cadre réglementaire</a>
         </li>
         <li class="fr-nav__item">
           <button
@@ -191,26 +198,65 @@ defmodule SiteDeNormes.DSFR do
             aria-controls="collapse-menu-01"
             type="menu"
             class="fr-nav__btn"
+            {current_menu(@current, [:norms])}
           >Normes et profils</button>
           <div class="fr-collapse fr-menu" id="collapse-menu-01">
             <ul class="fr-menu__list">
               <li>
-                <a href="/a-placer/netex/" class="fr-nav__link">NeTEx</a>
+                <a
+                  href="/profils/netex-fr/"
+                  class="fr-nav__link"
+                  {current_page(@current, [:norms, "netex-fr"])}
+                >NeTEx</a>
               </li>
               <li>
-                <a href="/a-placer/siri/" class="fr-nav__link">SIRI</a>
+                <a
+                  href="/profils/siri-fr/"
+                  class="fr-nav__link"
+                  {current_page(@current, [:norms, "siri-fr"])}
+                >SIRI</a>
               </li>
               <li>
-                <a href="/a-placer/opra/" class="fr-nav__link">OPRA</a>
+                <a
+                  href="/profils/opra-fr/"
+                  class="fr-nav__link"
+                  {current_page(@current, [:norms, "opra-fr"])}
+                >OpRa</a>
+              </li>
+              <li>
+                <a
+                  href="/transmodel"
+                  class="fr-nav__link"
+                  {current_page(@current, [:norms, "transmodel"])}
+                >Transmodel</a>
               </li>
             </ul>
           </div>
         </li>
         <li class="fr-nav__item">
-          <a class="fr-nav__link" href="/gouvernance/" target="_self">Communauté et gouvernance</a>
+          <a
+            class="fr-nav__link"
+            href="/gouvernance/"
+            target="_self"
+            {current_page(@current, ["gouvernance"])}
+          >Communauté et gouvernance</a>
         </li>
       </ul>
     </nav>
     """
+  end
+
+  defp current_page(nil, _target), do: []
+  defp current_page(current, target) when current == target, do: ["aria-current": "page"]
+  defp current_page(_current, _target), do: []
+
+  defp current_menu(nil, _prefix), do: []
+
+  defp current_menu(current, prefix) do
+    if List.starts_with?(current, prefix) do
+      ["aria-current": "true"]
+    else
+      []
+    end
   end
 end
