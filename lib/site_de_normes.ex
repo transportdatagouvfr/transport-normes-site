@@ -72,7 +72,6 @@ defmodule SiteDeNormes do
       build_version(version_dir, output_dir, site_path(source, ref), version)
     end
 
-    write_profile!(output_dir, source, versions)
     %{name: source.name, versions: versions}
   end
 
@@ -103,7 +102,8 @@ defmodule SiteDeNormes do
         parents: [{"Accueil", ""}, {"#{version.profile} #{version.name}", version.path <> "/"}],
         pages_title: "Pages du profil #{version.profile} #{version.name}",
         version_pages: pages,
-        href: page.href
+        href: page.href,
+        navigation: [:norms, version.profile_id]
       }
 
       build_page(
@@ -120,6 +120,7 @@ defmodule SiteDeNormes do
   # published. The parts of the profiles (NeTEx/, SIRI/) are at the root of the version,
   # without their _index.md (Hugo section page, front matter only). In lowercase, for URLs
   # independent of the case of the repository
+  defp publish_path("README.md"), do: nil
   defp publish_path("NeTEx/_index.md"), do: nil
   defp publish_path("SIRI/_index.md"), do: nil
   defp publish_path("NeTEx/" <> file), do: String.downcase(file)
@@ -142,7 +143,8 @@ defmodule SiteDeNormes do
           file: file,
           source_url: "#{source_url}/#{file}",
           parents: [{"Accueil", ""}],
-          beta: true
+          beta: true,
+          navigation: resolve_extras_navigation(path)
         }
 
         title = build_page(Path.join(dir, file), output_dir, path <> ".md", assigns)
@@ -191,6 +193,12 @@ defmodule SiteDeNormes do
 
     %{placed: placed, unplaced: unplaced}
   end
+
+  defp resolve_extras_navigation("profils/netex-fr" <> _), do: [:norms, "netex-fr"]
+  defp resolve_extras_navigation("profils/siri-fr" <> _), do: [:norms, "siri-fr"]
+  defp resolve_extras_navigation("profils/opra-fr" <> _), do: [:norms, "opra-fr"]
+  defp resolve_extras_navigation("transmodel"), do: [:norms, "transmodel"]
+  defp resolve_extras_navigation(path), do: [path]
 
   # Relative paths of the files in `dir`. Path.wildcard skips dotfiles, like the .git
   # file of a version (it contains a local path, not to be published)
@@ -293,24 +301,11 @@ defmodule SiteDeNormes do
         title: "Accueil",
         root: "./",
         content: content,
-        skip_main_wrapper: true
+        skip_main_wrapper: true,
+        navigation: [:home]
       })
 
     write!(output_dir, "index.html", page)
-  end
-
-  defp write_profile!(output_dir, source, versions) do
-    content = Layouts.render_profile(%{name: source.name, versions: versions})
-
-    page =
-      Layouts.render_page(%{
-        title: source.name,
-        breadcrumb: [{"Accueil", "../../"}, {source.name, nil}],
-        root: "../../",
-        content: content
-      })
-
-    write!(output_dir, Path.join(profile_path(source), "index.html"), page)
   end
 
   # The output directory being emptied first, a file written twice means that two pages
