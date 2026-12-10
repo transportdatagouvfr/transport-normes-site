@@ -25,4 +25,6 @@ defmodule SiteDeNormes.Layouts do
   end
 
   defp to_html(rendered), do: rendered |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()
+
+  def pictogram(path), do: "/dist/artwork/pictograms" <> path
 end
