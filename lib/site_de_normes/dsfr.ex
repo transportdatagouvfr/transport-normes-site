@@ -269,19 +269,20 @@ defmodule SiteDeNormes.DSFR do
   # Example:
   #
   # ```heex
-  # <.version_selector root="http://localhost:5000/some-url" version={%{profile: "NeTEx FR", name: "v2.4.0", all: [%{path: "/path/to/v2.4.0", name: "V2.4.0"}, %{path: "/path/to/v2.3.0", name: "V2.3.0"}]}} />
+  # <.version_selector root="http://localhost:5000/some-url" profile="NeTEx FR" current_version="v2.4.0" versions={[%{path: "/path/to/v2.4.0", name: "V2.4.0"}, %{path: "/path/to/v2.3.0", name: "V2.3.0"}]} />
   # ```
 
   attr :root, :string, required: true
-  attr :version, :map, default: nil
+  attr :profile, :string, required: true
+  attr :current_version, :string, default: nil
+  attr :versions, :list, required: true
 
   def version_selector(assigns) do
     ~H"""
     <nav
-      :if={assigns[:version]}
       class="fr-header__tools fr-nav version-menu fr-px-2w"
       role="navigation"
-      aria-label={"Versions du profil #{@version.profile}"}
+      aria-label={"Versions du profil #{@profile}"}
     >
       <div class="fr-nav__item">
         <button
@@ -290,15 +291,19 @@ defmodule SiteDeNormes.DSFR do
           aria-expanded="false"
           aria-controls="version-menu"
         >
-          {@version.profile} {@version.name}
+          <%= if @current_version do %>
+            {@profile} {@current_version}
+          <% else %>
+            {@profile} Sélecteur de version
+          <% end %>
         </button>
         <div class="fr-collapse fr-menu" id="version-menu">
           <ul class="fr-menu__list">
-            <li :for={version <- @version.all}>
+            <li :for={version <- @versions}>
               <a
                 class="fr-nav__link"
                 href={@root <> version.path <> "/"}
-                aria-current={if version.name == @version.name, do: "true"}
+                aria-current={if version.name == @current_version, do: "true"}
               >
                 {version.name}
               </a>

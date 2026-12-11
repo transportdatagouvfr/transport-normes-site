@@ -249,7 +249,13 @@ light/dark mode, like the DSFR "system" scheme --%>
                 <p class="fr-header__service-tagline">Profils France NeTEx et SIRI</p>
               </div>
             </div>
-            <DSFR.version_selector version={assigns[:version]} root={@root} />
+            <DSFR.version_selector
+              :if={assigns[:version]}
+              profile={@version.profile}
+              current_version={@version.name}
+              versions={@version.all}
+              root={@root}
+            />
           </div>
         </div>
         <div class="fr-container">
