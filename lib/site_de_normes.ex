@@ -102,7 +102,6 @@ defmodule SiteDeNormes do
         source_url: "#{version.source_url}/#{page.path}",
         parents: [{"Accueil", ""}, {"#{version.profile} #{version.name}", version.path <> "/"}],
         pages_title: "Pages du profil #{version.profile} #{version.name}",
-        version_pages: pages,
         href: page.href
       }
 
@@ -166,7 +165,6 @@ defmodule SiteDeNormes do
           parents: [{"Accueil", ""}, {@unplaced_title, @unplaced_path <> "/"}],
           pages_title: @unplaced_title,
           beta: true,
-          version_pages: pages,
           href: page.href
         }
 
@@ -184,7 +182,6 @@ defmodule SiteDeNormes do
         content: Layouts.render_unplaced(%{title: @unplaced_title}),
         pages_title: @unplaced_title,
         beta: true,
-        version_pages: pages,
         href: @unplaced_path <> "/"
       })
     )
