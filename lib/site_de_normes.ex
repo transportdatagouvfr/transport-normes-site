@@ -72,7 +72,6 @@ defmodule SiteDeNormes do
       build_version(version_dir, output_dir, site_path(source, ref), version)
     end
 
-    write_profile!(output_dir, source, versions)
     %{name: source.name, versions: versions}
   end
 
@@ -119,6 +118,7 @@ defmodule SiteDeNormes do
   # published. The parts of the profiles (NeTEx/, SIRI/) are at the root of the version,
   # without their _index.md (Hugo section page, front matter only). In lowercase, for URLs
   # independent of the case of the repository
+  defp publish_path("README.md"), do: nil
   defp publish_path("NeTEx/_index.md"), do: nil
   defp publish_path("SIRI/_index.md"), do: nil
   defp publish_path("NeTEx/" <> file), do: String.downcase(file)
@@ -294,20 +294,6 @@ defmodule SiteDeNormes do
       })
 
     write!(output_dir, "index.html", page)
-  end
-
-  defp write_profile!(output_dir, source, versions) do
-    content = Layouts.render_profile(%{name: source.name, versions: versions})
-
-    page =
-      Layouts.render_page(%{
-        title: source.name,
-        breadcrumb: [{"Accueil", "../../"}, {source.name, nil}],
-        root: "../../",
-        content: content
-      })
-
-    write!(output_dir, Path.join(profile_path(source), "index.html"), page)
   end
 
   # The output directory being emptied first, a file written twice means that two pages
