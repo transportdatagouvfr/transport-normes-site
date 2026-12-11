@@ -23,6 +23,7 @@ jobs:
       - run: mix test --warnings-as-errors
       - run: mix site.fetch
       - run: mix site.build
+      - run: mix site.check_broken_links
 
       # Hands _site over to the deploy job below (which runs on another machine).
       # Warning: the repository is public, so anyone can download this artifact
