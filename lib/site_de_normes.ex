@@ -101,7 +101,8 @@ defmodule SiteDeNormes do
         source_url: "#{version.source_url}/#{page.path}",
         parents: [{"Accueil", ""}, {"#{version.profile} #{version.name}", version.path <> "/"}],
         pages_title: "Pages du profil #{version.profile} #{version.name}",
-        href: page.href
+        href: page.href,
+        navigation: ["norms", version.profile_id]
       }
 
       build_page(
@@ -141,7 +142,8 @@ defmodule SiteDeNormes do
           file: file,
           source_url: "#{source_url}/#{file}",
           parents: [{"Accueil", ""}],
-          beta: true
+          beta: true,
+          navigation: resolve_extras_navigation(path)
         }
 
         title = build_page(Path.join(dir, file), output_dir, path <> ".md", assigns)
@@ -188,6 +190,14 @@ defmodule SiteDeNormes do
 
     %{placed: placed, unplaced: unplaced}
   end
+
+  defp resolve_extras_navigation("normes/netex"), do: ["norms", "netex-fr"]
+  defp resolve_extras_navigation("normes/siri"), do: ["norms", "siri-fr"]
+  defp resolve_extras_navigation("normes/opra"), do: ["norms", "opra"]
+  defp resolve_extras_navigation("normes/transmodel"), do: ["norms", "transmodel"]
+  defp resolve_extras_navigation("profils/netex-fr/" <> rest), do: ["norms", "netex-fr", rest]
+  defp resolve_extras_navigation("profils/siri-fr/" <> rest), do: ["norms", "siri-fr", rest]
+  defp resolve_extras_navigation(path), do: [path]
 
   # Relative paths of the files in `dir`. Path.wildcard skips dotfiles, like the .git
   # file of a version (it contains a local path, not to be published)
@@ -290,7 +300,8 @@ defmodule SiteDeNormes do
         title: "Accueil",
         root: "./",
         content: content,
-        skip_main_wrapper: true
+        skip_main_wrapper: true,
+        navigation: ["home"]
       })
 
     write!(output_dir, "index.html", page)
