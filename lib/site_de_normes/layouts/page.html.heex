@@ -300,25 +300,6 @@ light/dark mode, like the DSFR "system" scheme --%>
       </div>
     </div>
 
-    <%!-- Simple list until a proper navigation (titles instead of files) --%>
-    <nav
-      :if={assigns[:version_pages]}
-      class="version-pages fr-container fr-mt-4w"
-      aria-labelledby="version-pages-title"
-    >
-      <p id="version-pages-title" class="fr-text--bold fr-mb-1w">
-        {@pages_title}
-        <span class="fr-badge fr-badge--warning fr-badge--sm fr-ml-1w">Navigation provisoire</span>
-      </p>
-      <ul>
-        <li :for={page <- @version_pages}>
-          <a href={@root <> page.href} aria-current={if page.href == @href, do: "page"}>
-            {page.path}
-          </a>
-        </li>
-      </ul>
-    </nav>
-
     <DSFR.table_of_content
       tree={assigns[:toc_tree]}
       annexes={assigns[:toc_annexes]}
