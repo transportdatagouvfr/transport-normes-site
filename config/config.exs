@@ -35,8 +35,23 @@ config :site_de_normes,
     ref: "refs/heads/v1.0-wip",
     # Pages placed in the site: file in the repository => path in the site
     pages: %{
+      # Content
       "content/gouvernance.md" => "gouvernance",
-      "content/cadre_reglementaire.md" => "cadre-reglementaire"
+      "content/cadre_reglementaire.md" => "cadre-reglementaire",
+      # Normes
+      "content/normes/netex.md" => "normes/netex",
+      "content/normes/siri.md" => "normes/siri",
+      "content/normes/opra.md" => "normes/opra",
+      "content/normes/transmodel.md" => "normes/transmodel",
+      # Profils
+      ## NeTEx
+      "content/profils/netex-fr/v2.3.md" => "profils/netex-fr/v2.3",
+      "content/profils/netex-fr/v2.4.0.md" => "profils/netex-fr/v2.4.0",
+      "content/profils/netex-fr/v2.5-wip.md" => "profils/netex-fr/v2.5-wip",
+      ## SIRI
+      "content/profils/siri-fr/v1.7.md" => "profils/siri-fr/v1.7",
+      "content/profils/siri-fr/v1.8.0.md" => "profils/siri-fr/v1.8.0",
+      "content/profils/siri-fr/v2.0-wip.md" => "profils/siri-fr/v2.0-wip"
     },
     # The other Markdown files of this directory are published under `a-placer/`, listed
     # together like the pages of a version of a profile, until placed

@@ -195,13 +195,13 @@ defmodule SiteDeNormes.DSFR do
           <div class="fr-collapse fr-menu" id="collapse-menu-01">
             <ul class="fr-menu__list">
               <li>
-                <a href="/a-placer/netex/" class="fr-nav__link">NeTEx</a>
+                <a href="/normes/netex/" class="fr-nav__link">NeTEx</a>
               </li>
               <li>
-                <a href="/a-placer/siri/" class="fr-nav__link">SIRI</a>
+                <a href="/normes/siri/" class="fr-nav__link">SIRI</a>
               </li>
               <li>
-                <a href="/a-placer/opra/" class="fr-nav__link">OPRA</a>
+                <a href="/normes/opra/" class="fr-nav__link">OPRA</a>
               </li>
             </ul>
           </div>
