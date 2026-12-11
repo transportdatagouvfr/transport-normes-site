@@ -19,7 +19,7 @@ defmodule SiteDeNormes do
 
     extras =
       if extras,
-        do: build_extras(extras, sources_dir, output_dir),
+        do: build_extras(extras, sources, sources_dir, output_dir),
         else: %{placed: [], unplaced: []}
 
     write_home!(output_dir, sources, extras)
@@ -50,29 +50,36 @@ defmodule SiteDeNormes do
   # Git name of the tag or branch, e.g. "v2.4.0" for "refs/tags/v2.4.0"
   defp version_name(ref), do: String.replace(ref, ~r{^refs/(tags|heads)/}, "")
 
+  # For the version selector of each page, the page of the profile and the home page
+  defp build_versions(source) do
+    for ref <- source.refs, do: %{name: version_name(ref), path: site_path(source, ref)}
+  end
+
+  defp build_version_definition(source, versions, ref) do
+    %{
+      profile: source.name,
+      profile_id: source.id,
+      name: version_name(ref),
+      path: site_path(source, ref),
+      all: versions,
+      # Files of the version on GitHub, on its tag or branch
+      source_url: "#{source.url}/blob/#{version_name(ref)}"
+    }
+  end
+
   # Builds each version of `source`, plus its page listing them
   defp build_source(source, sources_dir, output_dir) do
-    # For the version selector of each page, the page of the profile and the home page
-    versions =
-      for ref <- source.refs, do: %{name: version_name(ref), path: site_path(source, ref)}
+    versions = build_versions(source)
 
     for ref <- source.refs do
-      version_dir = Path.join(sources_dir, version_path(source, ref))
+      version = build_version_definition(source, versions, ref)
 
-      version = %{
-        profile: source.name,
-        profile_id: source.id,
-        name: version_name(ref),
-        path: site_path(source, ref),
-        all: versions,
-        # Files of the version on GitHub, on its tag or branch
-        source_url: "#{source.url}/blob/#{version_name(ref)}"
-      }
+      version_dir = Path.join(sources_dir, version_path(source, ref))
 
       build_version(version_dir, output_dir, site_path(source, ref), version)
     end
 
-    %{name: source.name, versions: versions}
+    %{id: source.id, name: source.name, versions: versions}
   end
 
   # Renders the Markdown files of the version to `path` in the site, and copies the other
@@ -131,20 +138,30 @@ defmodule SiteDeNormes do
 
   # Renders the pages of the extra content placed in the site, and the other ones under
   # `a-placer/`, listed together. Returns the links of the home page to both
-  defp build_extras(extras, sources_dir, output_dir) do
+  defp build_extras(extras, sources, sources_dir, output_dir) do
     dir = Path.join(sources_dir, version_path(extras, extras.ref))
     File.dir?(dir) || raise "#{dir} not found, run `mix site.fetch` first"
     source_url = "#{extras.url}/blob/#{version_name(extras.ref)}"
 
     placed =
       for {file, path} <- extras.pages do
+        navigation = resolve_extras_navigation(path)
+        version = version_selector(navigation, sources)
+
         assigns = %{
           file: file,
           source_url: "#{source_url}/#{file}",
           parents: [{"Accueil", ""}],
           beta: true,
-          navigation: resolve_extras_navigation(path)
+          navigation: navigation
         }
+
+        assigns =
+          if version do
+            Map.put(assigns, :version, version)
+          else
+            assigns
+          end
 
         title = build_page(Path.join(dir, file), output_dir, path <> ".md", assigns)
         %{title: title, href: path <> "/"}
@@ -198,6 +215,21 @@ defmodule SiteDeNormes do
   defp resolve_extras_navigation("profils/netex-fr/" <> rest), do: ["norms", "netex-fr", rest]
   defp resolve_extras_navigation("profils/siri-fr/" <> rest), do: ["norms", "siri-fr", rest]
   defp resolve_extras_navigation(path), do: [path]
+
+  defp version_selector(["norms", profile], sources),
+    do: version_selector_impl(profile, sources)
+
+  defp version_selector(["norms", profile, rest], sources),
+    do: version_selector_impl(profile, sources, rest)
+
+  defp version_selector(_navigation, _sources), do: nil
+
+  defp version_selector_impl(profile, sources, current_version \\ nil) do
+    for source <- sources, source.id == profile do
+      %{profile_id: source.id, name: current_version, profile: source.name, all: source.versions}
+    end
+    |> List.first()
+  end
 
   # Relative paths of the files in `dir`. Path.wildcard skips dotfiles, like the .git
   # file of a version (it contains a local path, not to be published)

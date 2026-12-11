@@ -294,7 +294,7 @@ defmodule SiteDeNormes.DSFR do
           <%= if @current_version do %>
             {@profile} {@current_version}
           <% else %>
-            {@profile} Sélecteur de version
+            {@profile}
           <% end %>
         </button>
         <div class="fr-collapse fr-menu" id="version-menu">
