@@ -66,7 +66,10 @@ defmodule SiteDeNormesTest do
        ctx do
     home = read!(ctx.output_dir, "index.html")
 
-    assert home |> query("h2") |> text() == "Les Normes Européennes"
+    assert home |> query("h2") |> Enum.map(&text/1) == [
+             "Les profils France en vigueur",
+             "Les Normes Européennes"
+           ]
 
     page = read!(ctx.output_dir, "profils/netex-fr/index.html")
 
