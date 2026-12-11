@@ -146,7 +146,16 @@ defmodule SiteDeNormes do
     placed =
       for {file, path} <- extras.pages do
         navigation = resolve_extras_navigation(path)
-        version = version_selector(navigation, sources)
+        # For extras under profils/<profile>/, build a version selector from the source path
+        version =
+          case file do
+            "profils/" <> rest ->
+              [profile | _] = String.split(rest, "/", parts: 2)
+              version_selector(["norms", profile], sources)
+
+            _ ->
+              version_selector(navigation, sources)
+          end
 
         assigns = %{
           file: file,
