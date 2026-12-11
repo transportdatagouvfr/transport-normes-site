@@ -87,6 +87,86 @@ defmodule SiteDeNormesTest do
     assert read!(ctx.output_dir, "index.html") |> query("#version-menu") |> Enum.empty?()
   end
 
+  # ── version selector on profile extras pages ──────────────────────────────
+
+  test "build/4 adds version selector to extras under profils/siri-fr/", ctx do
+    source = %{
+      @source
+      | id: "siri-fr",
+        name: "SIRI FR",
+        url: "https://github.com/etalab/transport-profil-siri-fr"
+    }
+
+    write!(ctx.sources_dir, "siri-fr/tags/v1.0/README.md", "# SIRI")
+    write!(ctx.sources_dir, "siri-fr/tags/v1.0/SIRI/_index.md", "---\ntitle: SIRI\n---")
+
+    extras = %{
+      id: "extras",
+      url: "https://github.com/etalab/transport-normes-site-extras",
+      ref: "refs/heads/main",
+      pages: %{"profils/siri-fr/guide.md" => "siri-fr/guide"},
+      unplaced: "content"
+    }
+
+    write!(ctx.sources_dir, "extras/heads/main/profils/siri-fr/guide.md", "# Guide")
+
+    SiteDeNormes.build(ctx.output_dir, ctx.sources_dir, [source], extras)
+
+    page = read!(ctx.output_dir, "siri-fr/guide/index.html")
+
+    # Version selector is present
+    assert page |> query("button[aria-controls=version-menu]") |> Enum.any?()
+    # Button shows profile name only (no current version for extras under profils/)
+    assert page |> query("button[aria-controls=version-menu]") |> text() |> String.trim() ==
+             "SIRI FR"
+    # Extras pages show the profile name but no current version (no version in URL)
+    assert page |> query("#version-menu a") |> attribute("href") == [
+             "../../profils/siri-fr/v1.0/"
+           ]
+    # No link is marked as current since extras are not tied to a version
+    refute page |> query("#version-menu a[aria-current=\"true\"]") |> Enum.any?()
+  end
+
+  test "build/4 adds version selector with multiple versions to extras", ctx do
+    source = %{
+      @source
+      | id: "siri-fr",
+        name: "SIRI FR",
+        url: "https://github.com/etalab/transport-profil-siri-fr",
+        refs: ["refs/tags/v2.0", "refs/tags/v1.0"]
+    }
+
+    write!(ctx.sources_dir, "siri-fr/tags/v1.0/README.md", "# SIRI")
+    write!(ctx.sources_dir, "siri-fr/tags/v1.0/SIRI/_index.md", "---\ntitle: SIRI\n---")
+    write!(ctx.sources_dir, "siri-fr/tags/v2.0/README.md", "# SIRI v2")
+    write!(ctx.sources_dir, "siri-fr/tags/v2.0/SIRI/_index.md", "---\ntitle: SIRI v2\n---")
+
+    extras = %{
+      id: "extras",
+      url: "https://github.com/etalab/transport-normes-site-extras",
+      ref: "refs/heads/main",
+      pages: %{"profils/siri-fr/guide.md" => "siri-fr/guide"},
+      unplaced: "content"
+    }
+
+    write!(ctx.sources_dir, "extras/heads/main/profils/siri-fr/guide.md", "# Guide")
+
+    SiteDeNormes.build(ctx.output_dir, ctx.sources_dir, [source], extras)
+
+    page = read!(ctx.output_dir, "siri-fr/guide/index.html")
+
+    # Both versions appear in the menu
+    assert page |> query("#version-menu a") |> attribute("href") == [
+             "../../profils/siri-fr/v2.0/",
+             "../../profils/siri-fr/v1.0/"
+           ]
+    # Button shows profile name only (no current version for extras under profils/)
+    assert page |> query("button[aria-controls=version-menu]") |> text() |> String.trim() ==
+             "SIRI FR"
+    # No link is marked as current since extras are not tied to a version
+    refute page |> query("#version-menu a[aria-current=\"true\"]") |> Enum.any?()
+  end
+
   test "build/3 links each page to its source file on GitHub, on its tag or branch", ctx do
     source = %{@source | refs: ["refs/heads/v2.0-wip", "refs/tags/v1.0"]}
     write!(ctx.sources_dir, "netex-fr/heads/v2.0-wip/README.md", "# NeTEx")
