@@ -258,4 +258,60 @@ defmodule SiteDeNormes.DSFR do
       []
     end
   end
+
+  # ── Version selector ───────────────────────────────────────────────────
+
+  # Version selector: a button opening a menu of links (DSFR menu of the main
+  # navigation, opened and closed by the DSFR JS). Links rather than a <select>, which
+  # would change page on change (RGAA 7.4). Outside of fr-header__brand: its
+  # fr-enlarge-link would cover the button
+
+  # Example:
+  #
+  # ```heex
+  # <.version_selector root="http://localhost:5000/some-url" profile="NeTEx FR" current_version="v2.4.0" versions={[%{path: "/path/to/v2.4.0", name: "V2.4.0"}, %{path: "/path/to/v2.3.0", name: "V2.3.0"}]} />
+  # ```
+
+  attr :root, :string, required: true
+  attr :profile, :string, required: true
+  attr :current_version, :string, default: nil
+  attr :versions, :list, required: true
+
+  def version_selector(assigns) do
+    ~H"""
+    <nav
+      class="fr-header__tools fr-nav version-menu fr-px-2w"
+      role="navigation"
+      aria-label={"Versions du profil #{@profile}"}
+    >
+      <div class="fr-nav__item">
+        <button
+          type="button"
+          class="fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-right fr-icon-arrow-down-s-line"
+          aria-expanded="false"
+          aria-controls="version-menu"
+        >
+          <%= if @current_version do %>
+            {@profile} {@current_version}
+          <% else %>
+            {@profile}
+          <% end %>
+        </button>
+        <div class="fr-collapse fr-menu" id="version-menu">
+          <ul class="fr-menu__list">
+            <li :for={version <- @versions}>
+              <a
+                class="fr-nav__link"
+                href={@root <> version.path <> "/"}
+                aria-current={if version.name == @current_version, do: "true"}
+              >
+                {version.name}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    """
+  end
 end
