@@ -249,13 +249,6 @@ light/dark mode, like the DSFR "system" scheme --%>
                 <p class="fr-header__service-tagline">Profils France NeTEx et SIRI</p>
               </div>
             </div>
-            <DSFR.version_selector
-              :if={assigns[:version]}
-              profile={@version.profile}
-              current_version={@version.name}
-              versions={@version.all}
-              root={@root}
-            />
           </div>
         </div>
         <div class="fr-container">
@@ -265,11 +258,24 @@ light/dark mode, like the DSFR "system" scheme --%>
     </header>
 
     <%!-- Where the page is: in the site (breadcrumb), and in the source repository --%>
-    <div :if={assigns[:breadcrumb]} class="page-context">
+    <div :if={assigns[:breadcrumb] || assigns[:version]} class="page-context">
       <div class="fr-container">
-        <DSFR.breadcrumb links={@breadcrumb}>
-          <span :if={assigns[:source_url]}>(source : <a href={@source_url}>{@file}</a>)</span>
-        </DSFR.breadcrumb>
+        <div class="fr-grid-row fr-grid-row--gutters">
+          <div class="fr-col-lg-9 fr-col-md-12">
+            <DSFR.breadcrumb :if={assigns[:breadcrumb]} links={@breadcrumb}>
+              <span :if={assigns[:source_url]}>(source : <a href={@source_url}>{@file}</a>)</span>
+            </DSFR.breadcrumb>
+          </div>
+          <div class="fr-col-lg-3 fr-col-md-12">
+            <DSFR.version_selector
+              :if={assigns[:version]}
+              profile={@version.profile}
+              current_version={@version.name}
+              versions={@version.all}
+              root={@root}
+            />
+          </div>
+        </div>
       </div>
     </div>
 
